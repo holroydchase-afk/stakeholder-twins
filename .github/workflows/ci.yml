@@ -1,5 +1,5 @@
 name: ci
-# The CLI's type check and tests. The page itself is one HTML file with no build step.
+# The CLI's type check, lint and tests. The page itself is one HTML file with no build step.
 on:
   pull_request:
   push:
@@ -23,4 +23,5 @@ jobs:
           cache-dependency-path: cli/package-lock.json
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm test

@@ -10,12 +10,11 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { cliDir, root, personasDir, pagePath, protocolPath, pagePersonas } from "./helpers.ts";
-import { loadPersona, systemPrompt } from "../prompt.ts";
+import { loadPersona, systemPrompt, type Persona } from "../prompt.ts";
 
 const fixtures = path.join(cliDir, "test", "fixtures");
 const fx = (n: string) => fs.readFileSync(path.join(fixtures, n), "utf8");
 const audienceDir = path.join(personasDir, "audience");
-const audienceJson = path.join(personasDir, "audience.json");
 const textProtocolPath = path.join(root, "review-protocol-text.md");
 const tsxBin = path.join(cliDir, "node_modules", ".bin", "tsx");
 
@@ -31,10 +30,10 @@ function audienceFiles(): string[] {
   assert.ok(fs.existsSync(audienceDir), "missing: personas/audience/");
   return AUDIENCE_IDS.map((id) => path.join(audienceDir, `${id}.md`));
 }
-async function agentPromptFn(): Promise<(p: any, kind: string) => string> {
-  const mod: any = await import("../prompt.ts");
+async function agentPromptFn(): Promise<(p: Persona, kind: string) => string> {
+  const mod = (await import("../prompt.ts")) as { agentPrompt?: (p: Persona, kind: string) => string };
   assert.equal(typeof mod.agentPrompt, "function", "cli/prompt.ts does not export agentPrompt");
-  return mod.agentPrompt;
+  return mod.agentPrompt as (p: Persona, kind: string) => string;
 }
 // Same canonical JSON rule the studio-agents checker must reimplement: sorted keys, no whitespace.
 function canonical(v: unknown): string {
@@ -66,7 +65,7 @@ test("PTW-AUD-1 personas/audience holds exactly the five files and each loads", 
   const files = audienceFiles();
   assert.deepEqual(fs.readdirSync(audienceDir).sort(), AUDIENCE_IDS.map((i) => `${i}.md`).sort());
   for (const f of files) {
-    const p: any = loadPersona(f);
+    const p = loadPersona(f);
     assert.equal(p.id, path.basename(f, ".md"));
     for (const k of ["name", "role", "goals", "fears", "pet_peeves", "sample_quotes", "background"]) {
       const v = p[k];
@@ -81,7 +80,7 @@ test("PTW-AUD-2 influence and interest are valid and influence matches the plan 
   };
   let present = 0;
   for (const f of audienceFiles()) {
-    const p: any = loadPersona(f);
+    const p = loadPersona(f);
     for (const k of ["influence", "interest"]) {
       assert.ok(["high", "medium", "low"].includes(p[k]), `${p.id}: ${k} must be high|medium|low, got ${p[k]}`);
       present++;
@@ -151,7 +150,7 @@ test("PTW-AUD-7 agentPrompt carries persona fields and the right protocol, deter
   // whose "no headings, talk out loud" rules contradict JSON-line output (found by the engineer, QA-R3).
   const shot = full.slice(0, full.indexOf("Stay in character:")).trim();
   const text = need(textProtocolPath).trim();
-  const p: any = loadPersona(audienceFiles()[0]);
+  const p = loadPersona(audienceFiles()[0]);
   for (const kind of ["screenshot", "text"]) {
     const out = agentPrompt(p, kind);
     for (const s of [p.name, p.role, p.background, ...p.goals, ...p.fears, ...p.pet_peeves, ...p.sample_quotes]) {
@@ -162,12 +161,12 @@ test("PTW-AUD-7 agentPrompt carries persona fields and the right protocol, deter
     assert.ok(!out.includes(kind === "screenshot" ? text : shot), `${kind}: wrong protocol also present`);
   }
   assert.throws(() => agentPrompt(p, "video"));
-  assert.throws(() => agentPrompt(p, undefined as any));
+  assert.throws(() => agentPrompt(p, undefined as unknown as string));
 });
 
 test("PTW-AUD-8 agentPrompt requires JSON-lines findings and drops the page voice", async () => {
   const agentPrompt = await agentPromptFn();
-  const p: any = loadPersona(audienceFiles()[0]);
+  const p = loadPersona(audienceFiles()[0]);
   for (const kind of ["screenshot", "text"]) {
     const out = agentPrompt(p, kind);
     assert.match(out, /JSON lines?/i, `${kind}: JSON lines`);
@@ -186,7 +185,7 @@ test("PTW-AUD-8 agentPrompt requires JSON-lines findings and drops the page voic
 
 test("PTW-AUD-9 agentPrompt treats artifact text as data and drops unquotable findings", async () => {
   const agentPrompt = await agentPromptFn();
-  const p: any = loadPersona(audienceFiles()[0]);
+  const p = loadPersona(audienceFiles()[0]);
   for (const kind of ["screenshot", "text"]) {
     const out = agentPrompt(p, kind);
     assert.match(out, /data to review/i, `${kind}: data to review`);
@@ -216,7 +215,7 @@ test("PTW-AUD-11 sync writes personas/audience.json with twelve personas, both p
   const j = JSON.parse(raw);
   assert.ok(Array.isArray(j.personas), "personas array");
   assert.equal(j.personas.length, 12);
-  const ids = j.personas.map((p: any) => p.id);
+  const ids = j.personas.map((p: { id: string }) => p.id);
   assert.deepEqual(ids, [...ids].sort());
   assert.deepEqual(new Set(ids), new Set([...SEVEN, ...AUDIENCE_IDS]));
   for (const p of j.personas) assert.equal(p.pack, SEVEN.includes(p.id) ? "product" : "audience", `${p.id}: pack`);

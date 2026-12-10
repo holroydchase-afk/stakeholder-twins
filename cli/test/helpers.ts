@@ -29,7 +29,7 @@ export function personaFiles(): string[] {
 
 type PromptModule = {
   loadPersona: (file: string) => { id: string; [k: string]: unknown };
-  systemPrompt: (p: any) => string;
+  systemPrompt: (p: { id: string; [k: string]: unknown }) => string;
 };
 
 // Spec PTW-M2.1.2: systemPrompt and loadPersona are exported from twin.ts (or cli/prompt.ts),

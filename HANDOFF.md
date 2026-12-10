@@ -3,7 +3,7 @@
 stage: building
 goal: portfolio
 milestone: Stakeholder Twins v1
-now: License audit LIC-1 done (THIRD_PARTY_NOTICES.md, README License links it); PR open
+now: ESLint added (SPEC-LINT, LINT-1..5 green); PR open
 next: Republish the page; run ux-reviewer and privacy-security showcase review before the demo goes public
 waiting_on_chase:
   - Share the demo page publicly (page Share menu)
@@ -11,7 +11,8 @@ waiting_on_chase:
 blockers: []
 -->
 ## Nov 27: engineering standard
-- CI (typecheck and CLI tests), gitleaks history scan, npm audit, CodeQL, all Actions pinned to SHAs. PTW-AUD-13 rewritten: it no longer diffs against main (it could only pass on the PR that added the audience pack); it now checks tsc plus that the pack files exist and nothing else sits in personas/audience. Lint not added yet (no ESLint config here).
+- CI (typecheck and CLI tests), gitleaks history scan, npm audit, CodeQL, all Actions pinned to SHAs. PTW-AUD-13 rewritten: it no longer diffs against main (it could only pass on the PR that added the audience pack); it now checks tsc plus that the pack files exist and nothing else sits in personas/audience.
+- Dec 10: lint is now added (`cli/eslint.config.js`, typescript-eslint recommended, `npm run lint` in CI after typecheck). First-run `any` and unused-var errors were fixed in code, none disabled. Spec: `docs/product/SPEC-LINT.md`.
 
 
 Studio-wide status: https://github.com/holroydchase-afk/pm-tools/blob/main/STUDIO-STATUS.md
