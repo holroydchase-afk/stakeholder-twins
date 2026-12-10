@@ -80,8 +80,8 @@ if (fs.existsSync(audienceDir) && fs.existsSync(textProtocolFile)) {
     protocols: { screenshot: protocol, text: fs.readFileSync(textProtocolFile, "utf8") },
   };
   const hash = crypto.createHash("sha256").update(canonical(body)).digest("hex");
-  const sorted = (v: any): any =>
-    Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v;
+  const sorted = (v: unknown): unknown =>
+    Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted((v as Record<string, unknown>)[k])])) : v;
   fs.writeFileSync(path.join(dir, "audience.json"), JSON.stringify(sorted({ ...body, hash }), null, 2) + "\n");
   console.log(`Wrote personas/audience.json: ${all.length} personas, hash ${hash.slice(0, 12)}`);
 }

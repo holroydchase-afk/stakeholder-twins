@@ -7,16 +7,20 @@
     "twin": "tsx twin.ts",
     "typecheck": "tsc --noEmit",
     "sync-personas": "tsx sync-personas.ts",
-    "test": "tsx --test test/*.test.ts"
+    "test": "tsx --test test/*.test.ts",
+    "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",
     "yaml": "^2.5.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^22.0.0",
+    "eslint": "^10.16.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.75.0"
   },
   "engines": {
     "node": ">=20"
